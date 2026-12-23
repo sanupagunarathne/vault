@@ -70,6 +70,7 @@ export async function post(rows: Entry[]) {
     );
 }
 export const themes = [
+  "Twilight",
   "Obsidian Emerald",
   "Midnight Sapphire",
   "Graphite Copper",

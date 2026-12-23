@@ -1,10 +1,10 @@
 @import "tailwindcss";
 :root {
   color-scheme: dark;
-  --bg: #090e13;
-  --card: #121c23;
-  --accent: #34d399;
-  --blue: #60a5fa;
+  --bg: #101122;
+  --card: #1b1d33;
+  --accent: #c4aeff;
+  --blue: #8fb3ff;
 }
 body {
   background: var(--bg);
@@ -343,51 +343,6 @@ button:disabled {
     padding-block: 6px;
   }
 }
-.landing {
-  display: grid;
-  align-items: center;
-  grid-template-columns: 1.15fr 1fr;
-  min-height: 100svh;
-  width: min(1280px, 100%);
-  padding: 6vw;
-  gap: 4vw;
-}
-body:has(.landing) {
-  background:
-    radial-gradient(ellipse at 76% 50%, #103730, transparent 52%), #070f14;
-}
-.landing strong {
-  font-size: 22px;
-  letter-spacing: 0.24em;
-  margin-bottom: 4rem;
-}
-.hero h1 {
-  font-size: clamp(42px, 5vw, 76px);
-  line-height: 1.04;
-  letter-spacing: -0.055em;
-}
-.hero em {
-  font-style: normal;
-  color: var(--accent);
-}
-.hero p {
-  font-size: clamp(17px, 1.5vw, 21px);
-  max-width: 44ch;
-  margin-top: 18px;
-}
-.hero small {
-  letter-spacing: 0;
-  text-transform: none;
-  font-size: 13px;
-}
-.hero button {
-  min-height: 48px;
-  padding-inline: 18px;
-}
-.landing svg {
-  width: 100%;
-  color: var(--accent);
-}
 .guest-note {
   padding: 8px 14px;
   background: #15312c;
@@ -410,23 +365,6 @@ body:has(.landing) {
   }
 }
 @media (max-width: 720px) {
-  .landing {
-    grid-template-columns: 1fr;
-    position: relative;
-    overflow: hidden;
-    padding: 28px;
-  }
-  .landing svg {
-    position: absolute;
-    top: -100px;
-    right: -100px;
-    width: 340px;
-    opacity: 0.48;
-    z-index: -1;
-  }
-  .landing strong {
-    margin-bottom: 6rem;
-  }
   main {
     padding: 16px;
   }
@@ -468,5 +406,468 @@ body:has(.landing) {
   }
   h1 {
     font-size: 24px;
+  }
+}
+body {
+  font-family: "Inter", "Segoe UI", system-ui, sans-serif;
+}
+.entry-page {
+  min-height: 100svh;
+  display: grid;
+  grid-template-columns: 1.05fr 1fr;
+  padding: 22px;
+  gap: 20px;
+  max-width: 1800px;
+  background: radial-gradient(ellipse at 89% 6%, #32255366, transparent 54%);
+}
+.vista {
+  position: relative;
+  padding: clamp(28px, 4.3vw, 86px);
+  background: url(/dusk.svg) center/100% 100% no-repeat;
+  border-radius: 30px;
+  box-shadow: inset 0 0 0 1px #ffffff21;
+  min-height: 680px;
+}
+.wordmark {
+  display: flex;
+  gap: 11px;
+  align-items: center;
+  font-size: 25px;
+  font-weight: 720;
+  letter-spacing: -1px;
+  color: white;
+}
+.wordmark img {
+  width: 38px;
+}
+.headline {
+  font-size: clamp(38px, min(5vw, 8vh), 88px);
+  font-weight: 620;
+  line-height: 1.04;
+  letter-spacing: -0.057em;
+  margin-top: 8vh;
+  color: white;
+}
+.vista p {
+  max-width: 345px;
+  font-size: clamp(15px, 1.3vw, 21px);
+  color: white;
+  line-height: 1.55;
+  margin-top: 10px;
+}
+.entry-panel {
+  display: grid;
+  place-items: center;
+  padding: 24px;
+}
+.entry-panel > *,
+.intro {
+  width: min(100%, 388px);
+  min-width: 0;
+}
+.entry-panel h1,
+.gate h1 {
+  letter-spacing: -0.045em;
+  font-size: clamp(30px, 3vw, 40px);
+  font-weight: 650;
+  line-height: 1.2;
+}
+.entry-panel h1 + p {
+  font-size: 16px;
+  margin-bottom: 20px;
+}
+.entry-panel label,
+.gate label {
+  color: #e2dff7;
+  font-weight: 500;
+}
+.entry-panel input,
+.gate label input:not([type="checkbox"]),
+.gate label select {
+  width: 100%;
+  border-radius: 13px;
+  background: #ffffff08;
+  padding: 13px 16px;
+  color: white;
+  margin-top: 7px;
+}
+.entry-panel label {
+  margin: 18px 0;
+}
+.entry-panel .pass {
+  position: relative;
+}
+.pass label {
+  margin: 0;
+}
+.pass input {
+  padding-right: 50px;
+}
+.pass button {
+  position: absolute;
+  right: 4px;
+  bottom: 5px;
+  background: none;
+  border: 0;
+  color: #c7c2dd;
+}
+button.primary {
+  background: linear-gradient(112deg, #7558e9, #9956dc);
+  color: white;
+  box-shadow: 0 5px 20px #512a951c;
+}
+button.primary:hover {
+  filter: brightness(1.14);
+  color: white;
+}
+.entry-panel .primary,
+.intro button,
+.gate .primary,
+dialog form .primary {
+  justify-content: center;
+  width: 100%;
+  min-height: 48px;
+  margin: 13px 0 0;
+  border-radius: 13px;
+  font-size: 15px;
+}
+.text-link {
+  padding: 0;
+  background: none;
+  border: 0;
+  color: #c2afff;
+  font-weight: 600;
+}
+.forgot {
+  display: block;
+  margin: 12px 0 10px auto;
+}
+.switch {
+  text-align: center;
+  color: #bab6d3;
+  margin: 25px auto;
+}
+.trust {
+  color: #9895b5;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  font-size: 12px;
+  margin-top: 42px;
+}
+p:empty {
+  display: none;
+}
+.gate {
+  background: radial-gradient(ellipse at 50% 2%, #49358160, transparent 70%);
+}
+.gate .wordmark {
+  margin-bottom: 24px;
+}
+.gate details,
+dialog details {
+  margin-top: 15px;
+}
+summary {
+  cursor: pointer;
+  color: var(--accent);
+}
+aside > button:first-child {
+  letter-spacing: -0.04em;
+  font-size: 23px;
+  color: white;
+  margin-bottom: 25px;
+}
+aside a {
+  font-weight: 500;
+  padding: 12px 14px;
+  border-radius: 13px;
+}
+aside a.active {
+  box-shadow: none;
+  background: linear-gradient(100deg, #7358dd, #9053ca);
+  color: white;
+}
+.shell main {
+  max-width: 1240px;
+}
+header {
+  margin-bottom: 20px;
+}
+.utilities {
+  display: flex;
+  gap: 9px;
+  align-items: center;
+  flex-wrap: wrap;
+}
+.utilities section {
+  width: 100%;
+  order: 2;
+}
+.utilities button {
+  min-height: 40px;
+}
+.filter-panel {
+  border: 0;
+  margin-bottom: 14px;
+}
+.filter-panel summary {
+  list-style: none;
+  color: #c8c7de;
+  padding: 0;
+  font-size: 13px;
+}
+.balance {
+  background:
+    linear-gradient(90deg, #252157 0%, #352b78 33%, #54379925 76%),
+    url(/dusk.svg) right 65%/68% auto no-repeat,
+    #352b78;
+  border-radius: 24px;
+  padding: 30px 36px;
+  color: #ebe9ff;
+  font-size: 15px;
+}
+.balance h2 {
+  font-size: clamp(30px, 3.2vw, 52px);
+  font-weight: 630;
+  color: white;
+  letter-spacing: -0.045em;
+  margin: 0 0 20px;
+  font-variant-numeric: tabular-nums;
+}
+.balance-info {
+  display: flex;
+  gap: 36px;
+  font-size: 13px;
+}
+.balance-info b {
+  display: block;
+  font-size: 16px;
+  color: white;
+  margin-top: 3px;
+}
+.quick {
+  display: flex;
+  gap: 12px;
+  margin: 18px 0 26px;
+}
+.quick button {
+  border-radius: 14px;
+  font-weight: 550;
+  padding: 13px 20px;
+  justify-content: center;
+}
+.quick svg {
+  width: 19px;
+  height: 19px;
+}
+.overview section {
+  border-radius: 22px;
+  padding: 18px 24px;
+}
+.overview .pair {
+  border: none;
+}
+.overview .pair a {
+  padding: 0;
+  color: var(--accent);
+  font-size: 13px;
+}
+.activity {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 14px 0;
+  border: 0;
+  border-top: 1px solid #ffffff10;
+  border-radius: 0;
+  color: white;
+}
+.activity i {
+  width: 38px;
+  height: 38px;
+  border-radius: 13px;
+  background: #a699ff20;
+  color: #bbacff;
+  display: grid;
+  place-items: center;
+  flex-shrink: 0;
+}
+.activity small {
+  display: block;
+  letter-spacing: 0;
+  text-transform: none;
+  font-size: 12px;
+  margin-top: 3px;
+}
+.activity div {
+  font-weight: 500;
+}
+.activity b {
+  margin-left: auto;
+  font-weight: 550;
+  font-variant-numeric: tabular-nums;
+  text-align: right;
+}
+.activity.expense i {
+  color: #ffa894;
+  background: #fa887420;
+}
+.activity.received i,
+.activity.received b,
+.activity.refund b {
+  color: #68e4bf;
+}
+.spending p {
+  padding: 8px 0;
+}
+.bar {
+  background: #ffffff0a;
+  height: 6px;
+  border-radius: 8px;
+}
+.bar div {
+  border-radius: inherit;
+  height: 100%;
+  background: linear-gradient(90deg, #9877f9, #f29acd);
+}
+.spending details {
+  margin-top: 20px;
+}
+@media (max-width: 970px) {
+  aside > button:first-child {
+    margin: 0;
+  }
+  aside a {
+    padding: 10px;
+  }
+  .overview {
+    grid-template-columns: 1fr;
+  }
+  .entry-panel {
+    padding: 12px;
+  }
+}
+@media (max-width: 760px) {
+  .entry-page {
+    display: block;
+    padding: 0 0 26px;
+  }
+  .vista {
+    border-radius: 0 0 24px 24px;
+    padding: 22px;
+    min-height: 0;
+    height: clamp(165px, 44vw, 230px);
+    background:
+      linear-gradient(90deg, #211c59ce, transparent),
+      url(/dusk.svg) 50% 70%/100% 207%;
+  }
+  .vista p {
+    display: none;
+  }
+  .headline {
+    font-size: 30px;
+    margin-top: 20px;
+  }
+  .wordmark {
+    font-size: 21px;
+  }
+  .wordmark img {
+    width: 31px;
+  }
+  .entry-panel {
+    padding: 32px 24px 0;
+  }
+  .entry-panel h1 + p {
+    margin-bottom: 8px;
+  }
+  .trust {
+    margin-top: 22px;
+  }
+  .quick {
+    gap: 7px;
+    margin-bottom: 18px;
+  }
+  .quick button {
+    flex: 1;
+    flex-direction: column;
+    gap: 6px;
+    padding: 10px 2px;
+    font-size: 12px;
+  }
+  .balance {
+    padding: 22px;
+    background:
+      linear-gradient(90deg, #29205dc9, #30296155),
+      url(/dusk.svg) center 65%/100% 185%;
+  }
+  .balance-info {
+    gap: 20px;
+  }
+  .balance-info b {
+    font-size: 14px;
+  }
+  .overview section {
+    padding: 14px 16px;
+  }
+  .activity {
+    gap: 9px;
+    font-size: 13px;
+  }
+  .utilities {
+    gap: 6px;
+  }
+  .utilities button {
+    padding: 9px;
+  }
+  header small {
+    letter-spacing: 0.03em;
+  }
+}
+.menu-toggle {
+  display: none;
+}
+.nav-label {
+  color: inherit;
+}
+.minimal .overview {
+  grid-template-columns: 1fr;
+}
+@media (min-width: 971px) {
+  .collapsed .nav-label {
+    display: none;
+  }
+}
+@media (max-width: 970px) {
+  .shell aside {
+    display: grid;
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+    padding: 8px;
+    gap: 4px;
+    box-shadow: 0 4px 18px #0002;
+  }
+  .shell aside > button:first-child,
+  .shell aside:not(.expanded) > a:nth-of-type(n + 4),
+  .shell aside:not(.expanded) .signout {
+    display: none;
+  }
+  .shell aside a,
+  .shell aside button {
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+    padding: 8px 2px;
+    gap: 4px;
+    text-align: center;
+    font-size: 12px;
+    white-space: normal;
+  }
+  .shell .menu-toggle {
+    grid-column: 4;
+    grid-row: 1;
+  }
+  .shell aside.expanded {
+    border-bottom: 1px solid #ffffff38;
   }
 }

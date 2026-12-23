@@ -7,7 +7,7 @@ import { Plans } from "./Plans";
 import { download } from "./support";
 import { Commands, usePrivacy } from "./Commands";
 import { Insights } from "./Insights";
-import { Position, Funds } from "./Funds";
+import { Funds } from "./Funds";
 import { createRoot } from "react-dom/client";
 import {
   QueryClient,
@@ -28,6 +28,8 @@ import {
   Settings,
   LogOut,
   Plus,
+  Menu,
+  X,
 } from "lucide-react";
 import { motion } from "motion/react";
 import { Auth, Welcome, type Save } from "./Auth";
@@ -39,11 +41,11 @@ import { Dashboard } from "./Dashboard";
 import "./style.css";
 const client = new QueryClient({ defaultOptions: { queries: { retry: 1 } } });
 const pages = [
-  "Command Center",
+  "Overview",
   "Transactions",
   "Accounts",
   "Investment Reserve",
-  "Intelligence",
+  "Insights",
   "Budgets",
   "Calendar",
   "Reports",
@@ -158,6 +160,7 @@ function Shell({
   const accounts = rows
     .filter((r) => r.kind === "opening")
     .map((r) => r.account);
+  const [menu, showMenu] = useState(false);
   const [collapsed, toggle] = useState(false);
   const [online, connected] = useState(navigator.onLine);
   useEffect(() => {
@@ -179,23 +182,47 @@ function Shell({
   if (privateMode) return <Lock />;
   return (
     <div className={collapsed ? "shell collapsed" : "shell"}>
-      <aside>
+      <aside
+        className={menu ? "expanded" : ""}
+        onKeyDown={(e) => {
+          if (e.key === "Escape") showMenu(false);
+        }}
+      >
         <button aria-label="Toggle sidebar" onClick={() => toggle(!collapsed)}>
-          ◈ {!collapsed && "VAULT"}
+          <img alt="" src="./vault.svg" width="31" />
+          {!collapsed && "Vault"}
         </button>
-        <small>WORKSPACE</small>
+
         {pages.map((name, i) => {
           const Icon = icons[i];
           return (
-            <NavLink title={name} key={name} to={routes[i]}>
+            <NavLink
+              onClick={() => showMenu(false)}
+              aria-label={name}
+              title={name}
+              key={name}
+              to={routes[i]}
+            >
               <Icon size={17} />
-              {!collapsed && name}
+              <span className="nav-label">{name}</span>
             </NavLink>
           );
         })}
+        <button
+          className="menu-toggle"
+          aria-expanded={menu}
+          onClick={() => {
+            toggle(false);
+            showMenu(!menu);
+          }}
+        >
+          {menu ? <X size={17} /> : <Menu size={17} />}{" "}
+          {menu ? "Close" : "More"}
+        </button>
         <small className="mt-auto">{online ? "● Online" : "○ Offline"}</small>
         {!guest && (
           <button
+            className="signout"
             title="Sign out"
             onClick={async () => {
               const { error } = await cloud!.auth.signOut({ scope: "local" });
@@ -208,24 +235,26 @@ function Shell({
         )}
       </aside>
       <main>
-        <div className="tools">
-          <Commands
-            {...a}
-            pages={pages}
-            theme={profile.theme}
-            settings={page === 8}
-          />
-        </div>
         <header>
           <div>
             <small>
-              {day}　 /　 {profile.name}
+              {profile.name} · {day}
             </small>
             <h1>{pages[page]}</h1>
           </div>
-          <button className="primary" onClick={() => open("expense")}>
-            <Plus size={16} /> Expense
-          </button>
+          <div className="utilities">
+            <Commands
+              {...a}
+              pages={pages}
+              theme={profile.theme}
+              settings={page === 8}
+            />
+            {page !== 0 && page !== 1 && page !== 8 && (
+              <button className="primary" onClick={() => open("expense")}>
+                <Plus size={16} /> Expense
+              </button>
+            )}
+          </div>
         </header>
         <motion.div
           transition={{
@@ -238,47 +267,56 @@ function Shell({
           animate={{ opacity: 1 }}
         >
           {[0, 1, 7].includes(page) && (
-            <div className="tools">
-              <select
-                aria-label="Filter account"
-                value={account}
-                onChange={(e) => choose(e.target.value)}
-              >
-                <option value="">All accounts</option>
-                {accounts.map((x) => (
-                  <option key={x}>{x}</option>
-                ))}
-              </select>
-              <input
-                aria-label="From"
-                type="date"
-                value={start}
-                onChange={(e) => from(e.target.value)}
-              />
-              <input
-                aria-label="To"
-                type="date"
-                value={end}
-                onChange={(e) => to(e.target.value)}
-              />
-              <button
-                onClick={() => {
-                  from("");
-                  to("");
-                  choose("");
-                }}
-              >
-                Clear
-              </button>
-              <button
-                onClick={() => {
-                  from(day.slice(0, 7) + "-01");
-                  to(day);
-                }}
-              >
-                This month
-              </button>
-            </div>
+            <details className="filter-panel">
+              <summary>
+                {account || "All accounts"} ·{" "}
+                {start || end
+                  ? [start || "Start", end || "Today"].join(" – ")
+                  : "All dates"}
+                　⌄
+              </summary>
+              <div className="tools">
+                <select
+                  aria-label="Filter account"
+                  value={account}
+                  onChange={(e) => choose(e.target.value)}
+                >
+                  <option value="">All accounts</option>
+                  {accounts.map((x) => (
+                    <option key={x}>{x}</option>
+                  ))}
+                </select>
+                <input
+                  aria-label="From"
+                  type="date"
+                  value={start}
+                  onChange={(e) => from(e.target.value)}
+                />
+                <input
+                  aria-label="To"
+                  type="date"
+                  value={end}
+                  onChange={(e) => to(e.target.value)}
+                />
+                <button
+                  onClick={() => {
+                    from("");
+                    to("");
+                    choose("");
+                  }}
+                >
+                  Clear
+                </button>
+                <button
+                  onClick={() => {
+                    from(day.slice(0, 7) + "-01");
+                    to(day);
+                  }}
+                >
+                  This month
+                </button>
+              </div>
+            </details>
           )}
           {page === 8 && <Preferences />}
           {page === 8 && (
@@ -320,17 +358,24 @@ function Shell({
           )}
           {page === 4 && !privateMode && <Insights {...a} />}
           {page === 3 && <Funds {...a} />}
-          {page === 0 && <Position {...a} />}
-          {page === 0 && (
-            <Dashboard {...a} selected={selected} privateMode={privateMode} />
-          )}
-          {page === 0 && <Plans {...a} save={save} brief />}
+
+          {page === 0 && <Dashboard {...a} selected={selected} />}
+          {page === 0 &&
+            rows.some((r) => ["payment", "expected"].includes(r.kind)) && (
+              <Plans {...a} save={save} brief />
+            )}
           {page === 1 && (
             <>
               <div className="tools">
                 {kinds.map((k) => (
                   <button key={k} onClick={() => open(k)}>
-                    + {k}
+                    +{" "}
+                    {(
+                      { received: "Income", opening: "Account" } as Record<
+                        string,
+                        string
+                      >
+                    )[k] || k}
                   </button>
                 ))}
               </div>
@@ -339,12 +384,6 @@ function Shell({
           )}
           {page === 2 && <Accounts {...a} />}
         </motion.div>
-        <footer>
-          <button onClick={() => open("expense")}>F2 Expense</button>
-          <button onClick={() => open("received")}>F3 Received</button>
-          <button onClick={() => open("transfer")}>Transfer</button>
-          <small>Ctrl K　Commands</small>
-        </footer>
       </main>
       {seed && (
         <Editor

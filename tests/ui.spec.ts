@@ -48,9 +48,25 @@ select id,kind,day,amount,account,destination,fund,details,coalesce(acknowledged
     return route.fulfill({ json: rows.slice(offset) });
   });
   await page.goto("/");
+  if (process.env.VAULT_SCREENSHOT) {
+    for (const width of [390, 1366]) {
+      await page.setViewportSize({ width, height: 820 });
+      await page.screenshot({ path: "/tmp/auth" + width + ".png" });
+    }
+  }
+  await page.getByText("Forgot password?").click();
+  await expect(
+    page.getByRole("button", { name: "Send reset link" }),
+  ).toBeVisible();
+  await page.getByText("Back to sign in").click();
+  await page.getByText("Create an account").click();
+  await expect(
+    page.getByRole("button", { name: "Create account" }),
+  ).toBeVisible();
+  await page.getByText("Back to sign in").click();
   await page.getByLabel("Email").fill("test@example.org");
   await page.getByLabel("Password", { exact: true }).fill("dummy-password");
-  await page.getByText("Sign in").click();
+  await page.getByRole("button", { name: "Sign in", exact: true }).click();
   await page.getByLabel("Display name").fill("Test");
   await page.getByLabel("Opening balance").fill("10000");
   await page.getByText("Create workspace").click();
@@ -66,12 +82,16 @@ select id,kind,day,amount,account,destination,fund,details,coalesce(acknowledged
   expect((await db.query("select * from journal")).rows).toHaveLength(2);
   await page.getByText("Confirm expense").click();
   await expect(page.getByText("LKR 9,550.00").first()).toBeVisible();
-  await page.getByText("Hide values").click();
+  await page.getByRole("button", { name: "Hide values" }).click();
   await expect(page.getByText("LKR 9,550.00")).toHaveCount(0);
   await page.getByText(/Reveal workspace/).click();
+  const more = page.getByRole("button", { name: "More", exact: true });
   for (const width of [1280, 780, 390]) {
     await page.setViewportSize({ width, height: 800 });
-    for (const link of await page.getByRole("link").all()) {
+    const links = await page.locator("aside a").all();
+    expect(links).toHaveLength(9);
+    for (const link of links) {
+      if (!(await link.isVisible())) await more.click();
       const text = await link.innerText();
       await link.click();
       await expect(page.locator("h1")).toHaveText(text);
@@ -81,32 +101,37 @@ select id,kind,day,amount,account,destination,fund,details,coalesce(acknowledged
     }
   }
   await page.getByLabel("Theme").selectOption("Deep Ocean");
+  await page.getByLabel("Theme").selectOption("Twilight");
   await page.keyboard.press("Control+k");
   await page.getByLabel("Command", { exact: true }).fill("Accounts");
   await page.keyboard.press("Enter");
   await page.getByText("+ Account", { exact: true }).click();
   await page.getByLabel("New account").fill("Bank");
   await page.getByLabel("Amount", { exact: true }).fill("0");
-  await page.getByText("Confirm opening").click();
+  await page.getByText("Confirm account").click();
+  await more.click();
   await page.getByRole("link", { name: "Investment Reserve" }).click();
-  await page.getByText("+ reserve", { exact: true }).click();
+  await page.getByText("+ Reserve", { exact: true }).click();
   await page.getByLabel("Fund name").fill("CSE");
   await page.getByLabel(/Target amount/).fill("5000");
   await page.getByText("Confirm reserve").click();
-  await page.getByText("+ allocate", { exact: true }).click();
+  await page.getByText("Set money aside", { exact: true }).click();
   await page.getByLabel("Amount", { exact: true }).fill("3000");
-  await page.getByText("Confirm allocate").click();
+  await page.getByText("Confirm allocation").click();
   await expect(page.getByText("LKR 6,550.00")).toBeVisible();
-  await page.getByRole("link", { name: "Transactions" }).click();
+  await page.getByRole("link", { name: "Transactions", exact: true }).click();
   await page.locator("summary").filter({ hasText: "lunch" }).click();
   await page.getByRole("button", { name: "Edit", exact: true }).click();
   await page.getByLabel("Amount", { exact: true }).fill("350");
   await page.getByText("Confirm expense").click();
   await expect(page.getByRole("dialog")).toHaveCount(0);
-  await page.getByRole("link", { name: "Command Center" }).click();
+  await page.getByRole("link", { name: "Overview" }).click();
   await expect(page.getByText("LKR 6,650.00")).toBeVisible();
   if (process.env.VAULT_SCREENSHOT) {
+    await page.waitForTimeout(300);
+    await page.screenshot({ path: "/tmp/mobile-home.png" });
     await page.setViewportSize({ width: 1366, height: 768 });
+    await page.waitForTimeout(300);
     await page.screenshot({ path: process.env.VAULT_SCREENSHOT });
   }
   await db.close();

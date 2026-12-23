@@ -60,7 +60,18 @@ export function Funds(a: Actions) {
         {["reserve", "goal", "allocate", "withdraw", "deploy", "move"].map(
           (k) => (
             <button key={k} onClick={() => open(k)}>
-              + {k}
+              {
+                (
+                  {
+                    reserve: "+ Reserve",
+                    goal: "+ Savings goal",
+                    allocate: "Set money aside",
+                    withdraw: "Withdraw",
+                    deploy: "Record investment",
+                    move: "Move funds",
+                  } as Record<string, string>
+                )[k]
+              }
             </button>
           ),
         )}

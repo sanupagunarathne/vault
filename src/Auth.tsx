@@ -1,3 +1,4 @@
+import { ArrowRight, Eye, EyeOff, LockKeyhole } from "lucide-react";
 import { Button } from "./components/ui/button";
 import { restore } from "./support";
 import { useForm } from "react-hook-form";
@@ -12,6 +13,13 @@ export function Auth({ children }: { children: (uid: string) => ReactNode }) {
   const [uid, set] = useState(""),
     [message, msg] = useState(""),
     [reset, recover] = useState(false);
+  const [mode, setMode] = useState("login"),
+    [shown, reveal] = useState(false);
+  function switchMode(m: string) {
+    msg("");
+    reveal(false);
+    setMode(m);
+  }
   const { register, handleSubmit, formState } = useForm<{
     email: string;
     password: string;
@@ -25,147 +33,198 @@ export function Auth({ children }: { children: (uid: string) => ReactNode }) {
   }, []);
   if (uid && !reset) return children(uid);
   if (guest) return children("guest");
-  if (!cloud && !setup)
-    return (
-      <main className="landing">
-        <div className="hero">
-          <strong>◈　VAULT</strong>
-          <h1>
-            Know what’s yours
-            <br /> <em>to spend.</em>
-          </h1>
-          <p>
-            Track daily expenses, set money aside for investments and see how
-            long your balance could last.
-          </p>
-          <div className="tools">
+  const heading = reset
+    ? "New password"
+    : mode === "register"
+      ? "Create your account"
+      : mode === "forgot"
+        ? "Reset your password"
+        : "Welcome back";
+  return (
+    <main className="entry-page">
+      <div className="vista">
+        <div className="wordmark">
+          <img src="./vault.svg" alt="" />
+          Vault
+        </div>
+        <div className="headline">
+          Your money,
+          <br />
+          made simple.
+        </div>
+        <p>Track spending, grow savings and see what’s yours to spend.</p>
+      </div>
+      <div className="entry-panel">
+        {!cloud && !setup ? (
+          <div className="intro">
+            <h1>Get started</h1>
+            <p>
+              Explore Vault with a temporary workspace. Your entries disappear
+              when you refresh.
+            </p>
             <Button onClick={() => enter(true)}>
-              Try a temporary workspace →
+              Try a temporary workspace <ArrowRight size={18} />
             </Button>
             <button onClick={() => configure(true)}>Connect Supabase</button>
           </div>
-          <small>
-            Temporary entries stay in this tab and disappear on refresh.
-          </small>
-        </div>
-        <svg aria-hidden="true" viewBox="0 0 500 540" fill="none">
-          {Array.from({ length: 32 }, (_, i) => (
-            <rect
-              key={i}
-              x={70 + i * 4.7}
-              y={90 + i * 4.7}
-              width={360 - i * 9.4}
-              height={360 - i * 9.4}
-              rx={65 - i * 1.7}
-              stroke="currentColor"
-              opacity={0.28 + i * 0.02}
-              transform={"rotate(" + (45 + i * 2.6) + " 250 270)"}
-            />
-          ))}
-        </svg>
-      </main>
-    );
-  if (!cloud)
-    return (
-      <main className="gate">
-        <form
-          onSubmit={async (e) => {
-            e.preventDefault();
-            const data = new FormData(e.currentTarget),
-              host = String(data.get("host")).trim().replace(/\/$/, ""),
-              key = String(data.get("key")).trim();
-            setChecking(true);
-            msg("");
-            try {
-              await checkConnection(host, key);
-              localStorage.vaultURL = host;
-              localStorage.vaultKey = key;
-              location.reload();
-            } catch (error) {
-              msg(
-                error instanceof Error
-                  ? error.message
-                  : "Could not connect to Supabase.",
-              );
-            } finally {
-              setChecking(false);
-            }
-          }}
-        >
-          <strong>◈　VAULT</strong>
-          <h1>Connect your workspace</h1>
-          <p>
-            Use your own Supabase project with the VAULT migration installed.
-            Only enter the public client key.
-          </p>
-          <label>
-            Project URL
-            <input
-              type="url"
-              required
-              name="host"
-              placeholder="https://project.supabase.co"
-            />
-          </label>
-          <label>
-            Publishable key
-            <input required name="key" placeholder="sb_publishable_…" />
-          </label>
-          <p role="alert">{message}</p>
-          <Button disabled={checking}>
-            {checking ? "Checking…" : "Connect"}
-          </Button>{" "}
-          <button
-            type="button"
-            disabled={checking}
-            onClick={() => configure(false)}
+        ) : !cloud ? (
+          <form
+            onSubmit={async (e) => {
+              e.preventDefault();
+              const data = new FormData(e.currentTarget),
+                host = String(data.get("host")).trim().replace(/\/$/, ""),
+                key = String(data.get("key")).trim();
+              setChecking(true);
+              msg("");
+              try {
+                await checkConnection(host, key);
+                localStorage.vaultURL = host;
+                localStorage.vaultKey = key;
+                location.reload();
+              } catch (error) {
+                msg(
+                  error instanceof Error
+                    ? error.message
+                    : "Could not connect to Supabase.",
+                );
+              } finally {
+                setChecking(false);
+              }
+            }}
           >
-            Back
-          </button>
-        </form>
-      </main>
-    );
-  return (
-    <main className="gate">
-      <form
-        onSubmit={handleSubmit(async ({ email, password }, e) => {
-          const op = (e?.nativeEvent as SubmitEvent).submitter?.textContent;
-          const auth = cloud!.auth;
-          const { error } = await (reset
-            ? auth.updateUser({ password })
-            : op === "Register"
-              ? auth.signUp({ email, password })
-              : op === "Reset password"
-                ? auth.resetPasswordForEmail(email)
-                : auth.signInWithPassword({ email, password }));
-          msg(error?.message || "Check your email for next steps.");
-          if (!error) recover(false);
-        })}
-      >
-        <strong>◈　VAULT</strong>
-        <h1>{reset ? "New password" : "Personal finance"}</h1>
-        <small>{new URL(url).hostname}</small>
-        {!reset && (
-          <label>
-            Email
-            <input type="email" required {...register("email")} />
-          </label>
+            <h1>Connect your workspace</h1>
+            <p>
+              Use your own Supabase project with the VAULT migration installed.
+              Only enter the public client key.
+            </p>
+            <label>
+              Project URL
+              <input
+                type="url"
+                required
+                name="host"
+                placeholder="https://project.supabase.co"
+              />
+            </label>
+            <label>
+              Publishable key
+              <input required name="key" placeholder="sb_publishable_…" />
+            </label>
+            <p role="alert">{message}</p>
+            <Button disabled={checking}>
+              {checking ? "Checking…" : "Connect"}
+            </Button>{" "}
+            <button
+              type="button"
+              disabled={checking}
+              onClick={() => configure(false)}
+            >
+              Back
+            </button>
+          </form>
+        ) : (
+          <form
+            onSubmit={handleSubmit(async ({ email, password }) => {
+              const auth = cloud!.auth;
+              const { error } = await (reset
+                ? auth.updateUser({ password })
+                : mode === "register"
+                  ? auth.signUp({ email, password })
+                  : mode === "forgot"
+                    ? auth.resetPasswordForEmail(email)
+                    : auth.signInWithPassword({ email, password }));
+              msg(error?.message || "Check your email for next steps.");
+              if (!error) recover(false);
+            })}
+          >
+            <h1>{heading}</h1>
+            <p>
+              {reset
+                ? "Choose a new password to continue."
+                : mode === "forgot"
+                  ? "Enter your email to receive a reset link."
+                  : mode === "register"
+                    ? "Start tracking your money in one place."
+                    : "Sign in to your Vault account."}
+            </p>
+            {!reset && (
+              <label>
+                Email
+                <input
+                  type="email"
+                  autoComplete="email"
+                  placeholder="you@example.com"
+                  required
+                  {...register("email")}
+                />
+              </label>
+            )}
+            {(reset || mode !== "forgot") && (
+              <div className="pass">
+                <label htmlFor="pass">Password</label>
+                <input
+                  id="pass"
+                  autoComplete={
+                    reset || mode === "register"
+                      ? "new-password"
+                      : "current-password"
+                  }
+                  type={shown ? "text" : "password"}
+                  required
+                  placeholder="Enter your password"
+                  {...register("password")}
+                />
+                <button
+                  type="button"
+                  aria-label={shown ? "Hide password" : "Show password"}
+                  onClick={() => reveal(!shown)}
+                >
+                  {shown ? <EyeOff size={18} /> : <Eye size={18} />}
+                </button>
+              </div>
+            )}
+            {!reset && mode === "login" && (
+              <button
+                className="text-link forgot"
+                type="button"
+                onClick={() => switchMode("forgot")}
+              >
+                Forgot password?
+              </button>
+            )}
+            <p role="status">{message}</p>
+            <Button disabled={formState.isSubmitting}>
+              {formState.isSubmitting
+                ? "Please wait…"
+                : reset
+                  ? "Save password"
+                  : mode === "register"
+                    ? "Create account"
+                    : mode === "forgot"
+                      ? "Send reset link"
+                      : "Sign in"}{" "}
+              <ArrowRight size={18} />
+            </Button>
+            {!reset && (
+              <div className="switch">
+                {mode === "login" ? "New to Vault? " : ""}
+                <button
+                  type="button"
+                  className="text-link"
+                  onClick={() =>
+                    switchMode(mode === "login" ? "register" : "login")
+                  }
+                >
+                  {mode === "login" ? "Create an account" : "Back to sign in"}
+                </button>
+              </div>
+            )}
+            <div className="trust" title={new URL(url).hostname}>
+              <LockKeyhole size={14} /> Secure sign-in with Supabase
+            </div>
+          </form>
         )}
-        <label>
-          Password
-          <input type="password" {...register("password")} />
-        </label>
-        <fieldset disabled={formState.isSubmitting}>
-          <Button>{reset ? "Save password" : "Sign in"}</Button>
-          {!reset && (
-            <>
-              <button>Register</button>
-              <button>Reset password</button>
-            </>
-          )}
-        </fieldset>
-        <p role="status">{message}</p>
-      </form>
+      </div>
     </main>
   );
 }
@@ -199,8 +258,11 @@ export function Welcome({ save }: { save: Save }) {
           }
         }}
       >
-        <strong>◈　VAULT　 /　 01</strong>
-        <h1>Set up your workspace</h1>
+        <div className="wordmark">
+          <img src="./vault.svg" alt="" />
+          Vault
+        </div>
+        <h1>Let’s get started</h1>
         <label>
           Display name
           <input name="name" required />
@@ -214,24 +276,6 @@ export function Welcome({ save }: { save: Save }) {
           </select>
         </label>
         <label>
-          Timezone
-          <input name="zone" required defaultValue="Asia/Colombo" />
-        </label>
-        <label>
-          Profile
-          <select name="profile">
-            {[
-              "Student",
-              "Fixed income",
-              "Irregular income",
-              "Mixed income",
-              "Existing savings only",
-            ].map((x) => (
-              <option key={x}>{x}</option>
-            ))}
-          </select>
-        </label>
-        <label>
           First account
           <input name="nameAccount" defaultValue="Cash" required />
         </label>
@@ -239,35 +283,59 @@ export function Welcome({ save }: { save: Save }) {
           Opening balance
           <input name="balance" defaultValue="0" required />
         </label>
-        <label>
-          Investment reserve (optional)
-          <input name="reserve" />
-        </label>
-        <label>
-          Theme
-          <select name="theme">
-            {themes.map((t) => (
-              <option key={t}>{t}</option>
-            ))}
-          </select>
-        </label>
+        <details>
+          <summary>More options</summary>{" "}
+          <label>
+            Timezone
+            <input name="zone" required defaultValue="Asia/Colombo" />
+          </label>
+          <label>
+            Profile
+            <select name="profile">
+              {[
+                "Student",
+                "Fixed income",
+                "Irregular income",
+                "Mixed income",
+                "Existing savings only",
+              ].map((x) => (
+                <option key={x}>{x}</option>
+              ))}
+            </select>
+          </label>
+          <label>
+            Investment reserve (optional)
+            <input name="reserve" />
+          </label>
+          <label>
+            Theme
+            <select name="theme">
+              {themes.map((t) => (
+                <option key={t}>{t}</option>
+              ))}
+            </select>
+          </label>
+        </details>
         <Button>Create workspace</Button>
-        <label>
-          Restore into empty workspace
-          <input
-            type="file"
-            accept=".json"
-            onChange={async (e) => {
-              const file = e.target.files?.[0];
-              if (file && confirm("Import all entries from this backup?"))
-                try {
-                  await save(restore(await file.text()));
-                } catch (e) {
-                  msg(String(e));
-                }
-            }}
-          />
-        </label>
+        <details>
+          <summary>Restore a backup</summary>
+          <label>
+            Restore into empty workspace
+            <input
+              type="file"
+              accept=".json"
+              onChange={async (e) => {
+                const file = e.target.files?.[0];
+                if (file && confirm("Import all entries from this backup?"))
+                  try {
+                    await save(restore(await file.text()));
+                  } catch (e) {
+                    msg(String(e));
+                  }
+              }}
+            />
+          </label>
+        </details>
         <p role="alert">{error}</p>
       </form>
     </main>

@@ -54,6 +54,19 @@ export function Editor({
     [busy, wait] = useState(false);
   const k = seed.kind,
     d = seed.details;
+  const label =
+    (
+      {
+        received: "income",
+        opening: "account",
+        allocate: "allocation",
+        withdraw: "withdrawal",
+        move: "reserve transfer",
+        deploy: "investment",
+        expected: "expected income",
+        void: "reversal",
+      } as Record<string, string>
+    )[k] || k;
   const accounts = rows
     .filter((r) => r.kind === "opening")
     .map((r) => r.account);
@@ -84,7 +97,7 @@ export function Editor({
       <h2>
         {k === "void"
           ? "Reverse entry"
-          : (seed.replaces ? "Correct " : "New ") + k}
+          : (seed.replaces ? "Correct " : "New ") + label}
       </h2>
       {seed.replaces &&
         rows
@@ -305,16 +318,21 @@ export function Editor({
           </>
         )}
         {field("Description", "description")}
-        {field("Merchant or source", "merchant")}
-        {field("Payment method", "method")}
-        {field("Tags (comma separated)", "tags")}
-        {field("Notes", "notes")}
-        <label>
-          <input name="ack" type="checkbox" /> Record despite a funding
-          shortfall if this has already occurred. Reserves stay protected.
-        </label>
+        <details>
+          <summary>More details</summary>
+          {field("Merchant or source", "merchant")}
+          {field("Payment method", "method")}
+          {field("Tags (comma separated)", "tags")}
+          {field("Notes", "notes")}
+        </details>
+        {(error.toLowerCase().includes("shortfall") || seed.acknowledged) && (
+          <label>
+            <input name="ack" type="checkbox" /> Record despite a funding
+            shortfall if this has already occurred. Reserves stay protected.
+          </label>
+        )}
         <p role="alert">{error}</p>
-        <Button disabled={busy}>Confirm {k === "void" ? "reversal" : k}</Button>
+        <Button disabled={busy}>Confirm {label}</Button>
       </form>
     </Modal>
   );
@@ -366,24 +384,27 @@ export function Ledger({
           <option>Oldest</option>
           <option>Largest</option>
         </select>
-        {[min, max].map((v, i) => (
-          <input
-            key={i}
-            className="max-w-32"
-            placeholder={i ? "Max amount" : "Min amount"}
-            value={v}
-            onChange={(e) => {
-              try {
-                if (e.target.value) minor(e.target.value.replace(/\.$/, ""));
-                (i ? high : low)(e.target.value);
-                e.target.setCustomValidity("");
-              } catch {
-                e.target.setCustomValidity("Use a valid decimal amount");
-                e.target.reportValidity();
-              }
-            }}
-          />
-        ))}
+        <details>
+          <summary>Amount range</summary>
+          {[min, max].map((v, i) => (
+            <input
+              key={i}
+              className="max-w-32"
+              placeholder={i ? "Max amount" : "Min amount"}
+              value={v}
+              onChange={(e) => {
+                try {
+                  if (e.target.value) minor(e.target.value.replace(/\.$/, ""));
+                  (i ? high : low)(e.target.value);
+                  e.target.setCustomValidity("");
+                } catch {
+                  e.target.setCustomValidity("Use a valid decimal amount");
+                  e.target.reportValidity();
+                }
+              }}
+            />
+          ))}
+        </details>
         <button onClick={() => download("selection.csv", csv(list))}>
           CSV
         </button>

@@ -1,3 +1,4 @@
+import { EyeOff, Search } from "lucide-react";
 import { routes } from "./routes";
 import { useEffect, useState } from "react";
 import { useNavigate } from "react-router-dom";
@@ -11,6 +12,7 @@ export const usePrivacy = create<{ hidden: boolean }>(() => ({
   hidden: false,
 }));
 const colors = [
+  "101122 1B1D33 C4AEFF 8FB3FF",
   "090E13 121C23 34D399 60A5FA",
   "080E1C 141E32 60A5FA 2DD4BF",
   "141210 25201B E5A15A D0BA9E",
@@ -108,8 +110,20 @@ export function Commands({
   if (query.includes("largest")) results.sort((a, b) => b.amount - a.amount);
   return (
     <>
-      <button onClick={() => show(true)}>&gt;_ Terminal　 Ctrl K</button>
-      <button onClick={() => action("Privacy")}>Hide values</button>
+      <button
+        title="Search and commands (Ctrl K)"
+        aria-label="Search and commands"
+        onClick={() => show(true)}
+      >
+        <Search size={18} />
+      </button>
+      <button
+        title="Hide values"
+        aria-label="Hide values"
+        onClick={() => action("Privacy")}
+      >
+        <EyeOff size={18} />
+      </button>
       {settings && (
         <section>
           <label>
@@ -137,12 +151,15 @@ export function Commands({
             />{" "}
             Function keys
           </label>
-          {shortcuts.map((v, i) => (
-            <p key={i}>
-              F{i + 1} · {typeof v === "number" ? pages[v] : v}
-            </p>
-          ))}
-          Ctrl Shift H · Privacy / Esc · Close
+          <details>
+            <summary>Keyboard shortcuts</summary>
+            {shortcuts.map((v, i) => (
+              <p key={i}>
+                F{i + 1} · {typeof v === "number" ? pages[v] : v}
+              </p>
+            ))}
+            Ctrl Shift H · Privacy / Esc · Close
+          </details>
         </section>
       )}
       {visible && (
