@@ -1,0 +1,7 @@
+# Security model
+
+Supabase Auth owns credentials. Only the project origin and publishable key are client configuration. Runtime setup stores those public settings locally. Review the displayed hostname before login. Session storage limits restoration to the same browser tab. An XSS vulnerability could expose an active token. On shared deployments, set both public environment variables at build time to pin the project.
+
+PostgreSQL RLS filters reads and inserts by auth.uid(). Authenticated clients can insert only designated columns. Owner and creation time are server defaults. Direct updates and deletes are denied. Composite foreign keys include owner. The projection uses security_invoker and triggers run under the caller with a fixed search path. The owner-specific advisory lock serializes validation under ordinary read committed inserts. Multiple independent sessions and hosted PostgREST privileges still need live verification.
+
+The parser creates structured drafts. Serve the website over HTTPS. Configure security headers on your host and allow WebAssembly for temporary sessions. UI privacy hides content only and is not a security lock. Sign out before handing over the device. CSV escapes formula initiators. Backup JSON and downloaded reports are plaintext. Restore strips owner and server timestamps, validates the record shape and replays entries with the signed-in owner. Use trusted files only and keep an independent copy. Never place admin keys in Vite settings or source control.
