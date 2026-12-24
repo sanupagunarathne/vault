@@ -7,7 +7,9 @@ export function Accounts(a: Actions) {
   return (
     <>
       <div className="tools">
-        <button onClick={() => a.open("opening")}>+ Account</button>
+        <button className="primary" onClick={() => a.open("opening")}>
+          + Account
+        </button>
         <button onClick={() => a.open("transfer")}>Transfer</button>
       </div>
       {a.rows
@@ -34,15 +36,30 @@ export function Accounts(a: Actions) {
               <p>
                 Opened {r.day} · {a.money(BigInt(r.amount))}
               </p>
-              <label>
-                Reconcile against statement
-                <input
-                  placeholder="Enter actual balance"
-                  value={input || ""}
-                  onChange={(e) => set({ ...actual, [r.id]: e.target.value })}
-                />
-              </label>
-              <output>{result}</output>
+              <div className="entry-actions">
+                <button
+                  onClick={() => a.open("expense", { account: r.account })}
+                >
+                  + Expense
+                </button>
+                <button
+                  onClick={() => a.open("received", { account: r.account })}
+                >
+                  + Income
+                </button>
+              </div>
+              <details>
+                <summary>Reconcile against statement</summary>
+                <label>
+                  Statement balance
+                  <input
+                    placeholder="Enter actual balance"
+                    value={input || ""}
+                    onChange={(e) => set({ ...actual, [r.id]: e.target.value })}
+                  />
+                </label>
+                <output>{result}</output>
+              </details>
               <details>
                 <summary>Account activity</summary>
                 <Ledger

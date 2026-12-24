@@ -601,27 +601,26 @@ header {
   align-items: center;
   flex-wrap: wrap;
 }
+header:has(.utilities section) {
+  display: grid;
+  grid-template-columns: 1fr auto auto;
+}
+header:has(.utilities section) .utilities {
+  display: contents;
+}
 .utilities section {
+  grid-column: 1/-1;
+  margin: 12px 0 0;
   width: 100%;
   order: 2;
 }
 .utilities button {
   min-height: 40px;
 }
-.filter-panel {
-  border: 0;
-  margin-bottom: 14px;
-}
-.filter-panel summary {
-  list-style: none;
-  color: #c8c7de;
-  padding: 0;
-  font-size: 13px;
-}
 .balance {
   background:
     linear-gradient(90deg, #252157 0%, #352b78 33%, #54379925 76%),
-    url(/dusk.svg) right 65%/68% auto no-repeat,
+    url(/dusk.svg) right 69%/68% 610px no-repeat,
     #352b78;
   border-radius: 24px;
   padding: 30px 36px;
@@ -650,9 +649,10 @@ header {
 .quick {
   display: flex;
   gap: 12px;
-  margin: 18px 0 26px;
+  margin: 16px 0 24px;
 }
 .quick button {
+  flex: 1;
   border-radius: 14px;
   font-weight: 550;
   padding: 13px 20px;
@@ -675,6 +675,9 @@ header {
   font-size: 13px;
 }
 .activity {
+  width: 100%;
+  background: transparent;
+  text-align: left;
   display: flex;
   align-items: center;
   gap: 12px;
@@ -869,5 +872,192 @@ header {
   }
   .shell aside.expanded {
     border-bottom: 1px solid #ffffff38;
+  }
+}
+button,
+aside a {
+  transition:
+    background-color 0.16s,
+    border-color 0.16s,
+    transform 0.16s,
+    filter 0.16s;
+}
+button:active:not(:disabled) {
+  transform: scale(0.98);
+}
+.quick button:nth-child(2) {
+  background: linear-gradient(115deg, #174349, #203344);
+  border-color: #4deac535;
+  color: #91f9d9;
+}
+.quick button:nth-child(3) {
+  background: linear-gradient(115deg, #292f61, #292643);
+  border-color: #909fff40;
+  color: #c4ceff;
+}
+.quick button:hover {
+  filter: brightness(1.2);
+  transform: translateY(-2px);
+}
+.period,
+.criteria,
+.entry-actions,
+.confirm-row,
+.notice,
+.range {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+.period,
+.entry-actions {
+  flex-wrap: wrap;
+  margin: 14px 0 16px;
+}
+.period button,
+.entry-actions button {
+  font-size: 13px;
+  min-height: 40px;
+}
+.range {
+  border-radius: 13px;
+  border: 1px solid #ffffff14;
+  background: #090b1b44;
+  padding: 4px;
+  gap: 3px;
+}
+.range button {
+  border: 0;
+  background: transparent;
+  min-height: 34px;
+  padding: 6px 14px;
+  color: #bec1d6;
+}
+.range button[aria-pressed="true"] {
+  background: #8970f43d;
+  color: #edeaff;
+  font-weight: 600;
+}
+.range button[aria-pressed="true"]:not(:focus-visible) {
+  outline: none;
+}
+.range button:hover {
+  background: #8970f424;
+  color: white;
+}
+.filter-toggle {
+  margin-left: auto;
+  border-radius: 12px;
+}
+.filter-toggle[aria-expanded="true"],
+.clear-filter {
+  color: var(--accent);
+  border-color: var(--accent);
+}
+.criteria,
+.clear-filter {
+  flex-basis: 100%;
+}
+.criteria {
+  align-items: end;
+  flex-wrap: wrap;
+  padding: 12px;
+  border-radius: 16px;
+  background: var(--card);
+}
+.criteria label {
+  margin: 0;
+  flex: 1;
+  min-width: 145px;
+}
+.criteria input,
+.criteria select {
+  min-width: 0;
+  min-height: 42px;
+}
+.activity > svg {
+  color: #9295b5;
+  flex-shrink: 0;
+}
+.activity:hover > svg {
+  color: white;
+}
+.activity:hover {
+  background: #9289ff10;
+}
+.activity div {
+  min-width: 0;
+}
+.amount-field input {
+  font-size: 25px;
+  font-weight: 600;
+  background: #8374ed10;
+  border-color: #ab9aff66;
+  font-variant-numeric: tabular-nums;
+}
+.transfer-fields {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto minmax(0, 1fr);
+  gap: 8px;
+  align-items: end;
+}
+.transfer-fields button {
+  margin-bottom: 10px;
+  padding: 11px;
+}
+.confirm-row {
+  margin-top: 16px;
+}
+dialog .confirm-row button {
+  margin: 0;
+  min-height: 48px;
+  border-radius: 12px;
+}
+.notice {
+  position: fixed;
+  bottom: 24px;
+  right: 24px;
+  background: #242443;
+  border: 1px solid #ae98ff61;
+  padding: 10px 14px;
+  box-shadow: 0 8px 34px #06071969;
+  border-radius: 16px;
+  z-index: 5;
+}
+.notice > svg {
+  color: #69ecc8;
+}
+.notice button {
+  padding: 6px;
+  background: none;
+  border: 0;
+}
+@media (max-width: 970px) {
+  .notice {
+    bottom: 12px;
+  }
+}
+@media (max-width: 540px) {
+  .period {
+    gap: 5px;
+  }
+  .range button,
+  .filter-toggle {
+    font-size: 12px;
+    padding: 6px 9px;
+    gap: 5px;
+  }
+  .criteria label {
+    min-width: 100%;
+  }
+  .activity > svg {
+    display: none;
+  }
+  .quick button {
+    min-height: 68px;
+  }
+  .entry-actions button {
+    gap: 6px;
+    padding: 7px 10px;
   }
 }

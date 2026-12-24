@@ -38,6 +38,14 @@ export function Calendar(a: Actions) {
         <button aria-label="Next month" onClick={() => set(next.slice(0, 7))}>
           →
         </button>
+        <button
+          onClick={() => {
+            set(a.day.slice(0, 7));
+            pick(a.day);
+          }}
+        >
+          Today
+        </button>
         <select
           aria-label="Event type"
           onChange={(e) => select(e.target.value)}
@@ -84,7 +92,16 @@ export function Calendar(a: Actions) {
       </div>
       {picked.startsWith(month) && (
         <>
-          <h2>{picked}</h2>
+          <div className="pair">
+            <h2>{picked}</h2>
+            <button
+              onClick={() =>
+                a.open(picked > a.day ? "payment" : "expense", { day: picked })
+              }
+            >
+              {picked > a.day ? "+ Payment" : "+ Expense"}
+            </button>
+          </div>
           <Ledger {...a} rows={daily[Number(picked.slice(-2)) - 1]} />
         </>
       )}

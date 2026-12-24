@@ -1,3 +1,4 @@
+import { Copy, Pencil, RotateCcw, ArrowLeftRight } from "lucide-react";
 import { Button } from "./components/ui/button";
 import { csv, download } from "./support";
 import { useEffect, useRef, useState, type ReactNode } from "react";
@@ -70,6 +71,10 @@ export function Editor({
   const accounts = rows
     .filter((r) => r.kind === "opening")
     .map((r) => r.account);
+  const [source, setSource] = useState(seed.account || accounts[0]);
+  const [target, setTarget] = useState(
+    seed.destination || accounts.find((x) => x !== source),
+  );
   const [linked, link] = useState(seed.related);
   const expense = rows.find((r) => r.kind === "expense" && r.id === linked);
   const field = (
@@ -151,6 +156,24 @@ export function Editor({
           }
         }}
       >
+        {!["category", "void"].includes(k) && (
+          <label className="amount-field">
+            {["reserve", "goal"].includes(k)
+              ? "Target amount (0 for no reserve target)"
+              : "Amount"}
+            <input
+              name="amount"
+              inputMode="decimal"
+              placeholder="0.00"
+              defaultValue={
+                seed.amount
+                  ? decimal(BigInt(seed.amount)).replaceAll(",", "")
+                  : ""
+              }
+              required
+            />
+          </label>
+        )}
         <label>
           Date
           <input
@@ -178,17 +201,54 @@ export function Editor({
         )}
         {k === "opening"
           ? field("New account", "account", "", undefined, true)
-          : [
-              "expense",
-              "received",
-              "transfer",
-              "deploy",
-              "payment",
-              "expected",
-            ].includes(k) &&
-            field("Account", "account", seed.account, accounts, true)}
-        {k === "transfer" &&
-          field("Destination", "destination", seed.destination, accounts, true)}
+          : ["expense", "received", "deploy", "payment", "expected"].includes(
+              k,
+            ) && field("Account", "account", seed.account, accounts, true)}
+        {k === "transfer" && (
+          <div className="transfer-fields">
+            <label>
+              From account
+              <select
+                required
+                name="account"
+                value={source}
+                onChange={(e) => {
+                  if (e.target.value === target) setTarget(source);
+                  setSource(e.target.value);
+                }}
+              >
+                {accounts.map((x) => (
+                  <option key={x}>{x}</option>
+                ))}
+              </select>
+            </label>
+            <button
+              type="button"
+              aria-label="Swap accounts"
+              onClick={() => {
+                setSource(target!);
+                setTarget(source);
+              }}
+            >
+              <ArrowLeftRight size={18} />
+            </button>
+            <label>
+              Destination
+              <select
+                required
+                name="destination"
+                value={target}
+                onChange={(e) => setTarget(e.target.value)}
+              >
+                {accounts
+                  .filter((x) => x !== source)
+                  .map((x) => (
+                    <option key={x}>{x}</option>
+                  ))}
+              </select>
+            </label>
+          </div>
+        )}
         {k === "refund" && (
           <label>
             Original expense
@@ -249,16 +309,6 @@ export function Editor({
             rows
               .filter((r) => ["reserve", "goal"].includes(r.kind))
               .map((r) => r.fund),
-            true,
-          )}
-        {!["category", "void"].includes(k) &&
-          field(
-            ["reserve", "goal"].includes(k)
-              ? "Target amount (0 for no reserve target)"
-              : "Amount",
-            "amount",
-            seed.amount ? decimal(BigInt(seed.amount)).replaceAll(",", "") : "",
-            undefined,
             true,
           )}
         {k === "received" &&
@@ -332,7 +382,14 @@ export function Editor({
           </label>
         )}
         <p role="alert">{error}</p>
-        <Button disabled={busy}>Confirm {label}</Button>
+        <div className="confirm-row">
+          <button type="button" disabled={busy} onClick={close}>
+            Cancel
+          </button>
+          <Button disabled={busy}>
+            {busy ? "Saving…" : "Confirm " + label}
+          </Button>
+        </div>
       </form>
     </Modal>
   );
@@ -433,17 +490,49 @@ export function Ledger({
             {r.id} · {Object.values(r.details).filter(Boolean).join(" · ")}{" "}
             {r.related}
           </p>
-          {!["opening", "reserve", "goal", "void"].includes(r.kind) && (
-            <>
-              <button onClick={() => open(r.kind, r, true)}>Edit</button>
-              <button onClick={() => open("void", r, true)}>Reverse</button>
-            </>
-          )}
+          <EntryActions row={r} open={open} />
         </details>
       ))}
       {list.length > limit && (
         <button onClick={() => more(limit + 50)}>Show more</button>
       )}
     </section>
+  );
+}
+
+export function EntryActions({
+  row: r,
+  open,
+}: {
+  row: Entry;
+  open: Actions["open"];
+}) {
+  if (["opening", "reserve", "goal", "void"].includes(r.kind)) return null;
+  return (
+    <div className="entry-actions">
+      <button onClick={() => open(r.kind, r, true)}>
+        <Pencil size={16} />
+        Edit
+      </button>
+      {["expense", "received", "transfer"].includes(r.kind) && (
+        <button
+          onClick={() =>
+            open(r.kind, {
+              account: r.account,
+              destination: r.destination,
+              amount: r.amount,
+              details: r.details,
+            })
+          }
+        >
+          <Copy size={16} />
+          Repeat
+        </button>
+      )}
+      <button className="expense" onClick={() => open("void", r, true)}>
+        <RotateCcw size={16} />
+        Reverse
+      </button>
+    </div>
   );
 }

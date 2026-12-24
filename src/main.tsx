@@ -1,3 +1,4 @@
+import { shift } from "./analysis";
 import { routes } from "./routes";
 import { Accounts } from "./Accounts";
 import { initialize, Preferences } from "./preferences";
@@ -29,6 +30,8 @@ import {
   LogOut,
   Plus,
   Menu,
+  CheckCircle2,
+  SlidersHorizontal,
   X,
 } from "lucide-react";
 import { motion } from "motion/react";
@@ -36,7 +39,7 @@ import { Auth, Welcome, type Save } from "./Auth";
 import { cloud } from "./cloud";
 import { load, post, today, entry, type Entry } from "./data";
 import { active, decimal, kinds, type Actions } from "./ledger";
-import { Editor, Ledger } from "./Transactions";
+import { Modal, Editor, Ledger } from "./Transactions";
 import { Dashboard } from "./Dashboard";
 import "./style.css";
 const client = new QueryClient({ defaultOptions: { queries: { retry: 1 } } });
@@ -124,7 +127,7 @@ function Workspace({ uid }: { uid: string }) {
 }
 function Shell({
   raw,
-  save,
+  save: persist,
   guest,
 }: {
   raw: Entry[];
@@ -146,7 +149,31 @@ function Shell({
   const privateMode = usePrivacy((s) => s.hidden);
   const money = (n: bigint) =>
     privateMode ? "••••" : profile.currency + " " + decimal(n);
+  const [notice, notify] = useState<{ text: string }>();
+  const [needsAccount, promptAccount] = useState(false);
+  const [custom, customize] = useState(false);
+  useEffect(() => {
+    if (!notice) return;
+    const timer = window.setTimeout(() => notify(undefined), 3200);
+    return () => window.clearTimeout(timer);
+  }, [notice]);
+  const save: Save = async (items) => {
+    await persist(items);
+    const first = items[0];
+    notify({
+      text:
+        first.kind === "void"
+          ? "Entry reversed"
+          : first.replaces
+            ? "Changes saved"
+            : "Saved successfully",
+    });
+  };
   const open: Actions["open"] = (kind, initial = {}, edit = false) => {
+    if (kind === "transfer" && accounts.length < 2) {
+      promptAccount(true);
+      return;
+    }
     const item = entry(kind, day);
     set({
       ...item,
@@ -178,6 +205,108 @@ function Shell({
       (!account || [r.account, r.destination].includes(account)) &&
       r.day >= start &&
       (!end || r.day <= end),
+  );
+  const [preset, selectPreset] = useState("All dates");
+  const ranges = [
+    ["All dates", "", ""],
+    ["7 days", shift(day, -6), day],
+    ["This month", day.slice(0, 7) + "-01", day],
+  ];
+  const matches = ranges.filter(([, a, b]) => start === a && end === b);
+  const selectedRange = matches.find(([name]) => name === preset) ?? matches[0];
+  const customDates = !selectedRange;
+  const filters = (
+    <div className="period">
+      <div className="range" role="group" aria-label="Date range">
+        {ranges.map(([name, a, b]) => (
+          <button
+            key={name}
+            aria-pressed={selectedRange?.[0] === name}
+            onClick={() => {
+              selectPreset(name);
+              from(a);
+              to(b);
+              customize(false);
+            }}
+          >
+            {name}
+          </button>
+        ))}
+      </div>
+      <button
+        className="filter-toggle"
+        aria-expanded={custom}
+        onClick={() => customize(!custom)}
+      >
+        <SlidersHorizontal size={16} />
+        {account || customDates ? "Filtered" : "Filters"}
+      </button>
+      {custom && (
+        <div className="criteria">
+          <label>
+            Account
+            <select
+              aria-label="Filter account"
+              value={account}
+              onChange={(e) => choose(e.target.value)}
+            >
+              <option value="">All accounts</option>
+              {accounts.map((x) => (
+                <option key={x}>{x}</option>
+              ))}
+            </select>
+          </label>
+          <label>
+            From
+            <input
+              type="date"
+              max={end}
+              value={start}
+              onChange={(e) => from(e.target.value)}
+            />
+          </label>
+          <label>
+            To
+            <input
+              type="date"
+              min={start}
+              value={end}
+              onChange={(e) => to(e.target.value)}
+            />
+          </label>
+          <button
+            onClick={() => {
+              choose("");
+              from("");
+              to("");
+              customize(false);
+            }}
+          >
+            Reset filters
+          </button>
+        </div>
+      )}
+      {!custom && (account || customDates) && (
+        <button
+          className="clear-filter"
+          onClick={() => {
+            choose("");
+            if (customDates) {
+              from("");
+              to("");
+            }
+          }}
+        >
+          {[
+            account,
+            customDates && (start || "Start") + " – " + (end || "Latest"),
+          ]
+            .filter(Boolean)
+            .join(" · ")}{" "}
+          <X size={14} />
+        </button>
+      )}
+    </div>
   );
   if (privateMode) return <Lock />;
   return (
@@ -249,7 +378,7 @@ function Shell({
               theme={profile.theme}
               settings={page === 8}
             />
-            {page !== 0 && page !== 1 && page !== 8 && (
+            {[3, 4, 5, 7].includes(page) && (
               <button className="primary" onClick={() => open("expense")}>
                 <Plus size={16} /> Expense
               </button>
@@ -266,58 +395,7 @@ function Shell({
           initial={{ opacity: 0.6 }}
           animate={{ opacity: 1 }}
         >
-          {[0, 1, 7].includes(page) && (
-            <details className="filter-panel">
-              <summary>
-                {account || "All accounts"} ·{" "}
-                {start || end
-                  ? [start || "Start", end || "Today"].join(" – ")
-                  : "All dates"}
-                　⌄
-              </summary>
-              <div className="tools">
-                <select
-                  aria-label="Filter account"
-                  value={account}
-                  onChange={(e) => choose(e.target.value)}
-                >
-                  <option value="">All accounts</option>
-                  {accounts.map((x) => (
-                    <option key={x}>{x}</option>
-                  ))}
-                </select>
-                <input
-                  aria-label="From"
-                  type="date"
-                  value={start}
-                  onChange={(e) => from(e.target.value)}
-                />
-                <input
-                  aria-label="To"
-                  type="date"
-                  value={end}
-                  onChange={(e) => to(e.target.value)}
-                />
-                <button
-                  onClick={() => {
-                    from("");
-                    to("");
-                    choose("");
-                  }}
-                >
-                  Clear
-                </button>
-                <button
-                  onClick={() => {
-                    from(day.slice(0, 7) + "-01");
-                    to(day);
-                  }}
-                >
-                  This month
-                </button>
-              </div>
-            </details>
-          )}
+          {[1, 7].includes(page) && filters}
           {page === 8 && <Preferences />}
           {page === 8 && (
             <section>
@@ -359,7 +437,9 @@ function Shell({
           {page === 4 && !privateMode && <Insights {...a} />}
           {page === 3 && <Funds {...a} />}
 
-          {page === 0 && <Dashboard {...a} selected={selected} />}
+          {page === 0 && (
+            <Dashboard {...a} filters={filters} selected={selected} />
+          )}
           {page === 0 &&
             rows.some((r) => ["payment", "expected"].includes(r.kind)) && (
               <Plans {...a} save={save} brief />
@@ -368,13 +448,21 @@ function Shell({
             <>
               <div className="tools">
                 {kinds.map((k) => (
-                  <button key={k} onClick={() => open(k)}>
+                  <button
+                    className={k === "expense" ? "primary" : ""}
+                    key={k}
+                    onClick={() => open(k)}
+                  >
                     +{" "}
                     {(
-                      { received: "Income", opening: "Account" } as Record<
-                        string,
-                        string
-                      >
+                      {
+                        expense: "Expense",
+                        transfer: "Transfer",
+                        refund: "Refund",
+                        category: "Category",
+                        received: "Income",
+                        opening: "Account",
+                      } as Record<string, string>
                     )[k] || k}
                   </button>
                 ))}
@@ -385,6 +473,34 @@ function Shell({
           {page === 2 && <Accounts {...a} />}
         </motion.div>
       </main>
+      {notice && (
+        <div role="status" className="notice">
+          <CheckCircle2 size={19} />
+          {notice.text}
+          <button aria-label="Dismiss" onClick={() => notify(undefined)}>
+            <X size={16} />
+          </button>
+        </div>
+      )}
+      {needsAccount && (
+        <Modal close={() => promptAccount(false)}>
+          <h2>Add a second account</h2>
+          <p>
+            Transfers move money between two accounts. Add another account, then
+            choose Transfer again.
+          </p>
+          <button
+            className="primary"
+            onClick={() => {
+              promptAccount(false);
+              open("opening");
+            }}
+          >
+            <Plus size={18} />
+            Add account
+          </button>
+        </Modal>
+      )}
       {seed && (
         <Editor
           key={seed.id}

@@ -1,4 +1,5 @@
-import { lazy, Suspense } from "react";
+import { Modal, EntryActions } from "./Transactions";
+import { lazy, Suspense, useState, type ReactNode } from "react";
 import { totals, type Actions, type Money } from "./ledger";
 import type { Entry } from "./data";
 import { Link } from "react-router-dom";
@@ -7,7 +8,8 @@ import {
   ArrowRight,
   Wallet,
   ShoppingBag,
-  Plus,
+  ArrowUpRight,
+  ChevronRight,
   ArrowLeftRight,
 } from "lucide-react";
 import { position } from "./ledger";
@@ -43,7 +45,12 @@ export function grouped(rows: Entry[], key: (r: Entry) => string) {
     }
   return [...groups].sort(([a], [b]) => a.localeCompare(b));
 }
-export function Dashboard({ selected, ...a }: Actions & { selected: Entry[] }) {
+export function Dashboard({
+  selected,
+  filters,
+  ...a
+}: Actions & { selected: Entry[]; filters: ReactNode }) {
+  const [detail, inspect] = useState<Entry>();
   const t = totals(selected),
     p = position(a.rows);
   const entries = selected
@@ -84,7 +91,7 @@ export function Dashboard({ selected, ...a }: Actions & { selected: Entry[] }) {
       </section>
       <div className="quick">
         <button className="primary" onClick={() => a.open("expense")}>
-          <Plus /> Add expense
+          <ArrowUpRight /> Add expense
         </button>
         <button onClick={() => a.open("received")}>
           <ArrowDownLeft /> Add income
@@ -93,6 +100,39 @@ export function Dashboard({ selected, ...a }: Actions & { selected: Entry[] }) {
           <ArrowLeftRight /> Transfer
         </button>
       </div>
+      {filters}
+      {detail && (
+        <Modal close={() => inspect(undefined)}>
+          <small>
+            {detail.day} · {detail.kind === "received" ? "Income" : detail.kind}
+          </small>
+          <h2>
+            {detail.details.description ||
+              detail.details.merchant ||
+              detail.fund ||
+              detail.account}
+          </h2>
+          <h2 className={detail.kind}>{a.money(BigInt(detail.amount))}</h2>
+          <p>
+            {[detail.account, detail.destination].filter(Boolean).join(" → ")}
+          </p>
+          {Object.entries(detail.details)
+            .filter(([key, v]) => key !== "description" && v)
+            .map(([key, v]) => (
+              <div key={key} className="pair">
+                <span className="capitalize">{key}</span>
+                <b>{v}</b>
+              </div>
+            ))}
+          <EntryActions
+            row={detail}
+            open={(...args) => {
+              inspect(undefined);
+              a.open(...args);
+            }}
+          />
+        </Modal>
+      )}
       <div className="split overview">
         <section className="recent">
           <div className="pair">
@@ -112,8 +152,8 @@ export function Dashboard({ selected, ...a }: Actions & { selected: Entry[] }) {
                   ? ArrowLeftRight
                   : Wallet;
             return (
-              <Link
-                to="/transactions"
+              <button
+                onClick={() => inspect(r)}
                 key={r.id}
                 className={"activity " + r.kind}
               >
@@ -136,7 +176,8 @@ export function Dashboard({ selected, ...a }: Actions & { selected: Entry[] }) {
                   {income ? "+" : r.kind === "expense" ? "−" : ""}
                   {a.money(BigInt(r.amount))}
                 </b>
-              </Link>
+                <ChevronRight size={16} />
+              </button>
             );
           })}
         </section>

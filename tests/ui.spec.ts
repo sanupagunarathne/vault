@@ -71,6 +71,10 @@ select id,kind,day,amount,account,destination,fund,details,coalesce(acknowledged
   await page.getByLabel("Opening balance").fill("10000");
   await page.getByText("Create workspace").click();
   await expect(page.getByText("LKR 10,000.00").first()).toBeVisible();
+  const transfer = page.getByRole("button", { name: "Transfer", exact: true });
+  await transfer.click();
+  await expect(page.getByText("Add a second account")).toBeVisible();
+  await page.getByRole("button", { name: "Close", exact: true }).click();
   await page.keyboard.press("Control+k");
   await page
     .getByLabel("Command", { exact: true })
@@ -127,6 +131,31 @@ select id,kind,day,amount,account,destination,fund,details,coalesce(acknowledged
   await expect(page.getByRole("dialog")).toHaveCount(0);
   await page.getByRole("link", { name: "Overview" }).click();
   await expect(page.getByText("LKR 6,650.00")).toBeVisible();
+  await expect(
+    page.getByRole("status").filter({ hasText: "Changes saved" }),
+  ).toBeVisible();
+  await page.getByLabel("Dismiss", { exact: true }).click();
+  const lunch = page.locator(".activity").filter({ hasText: "lunch" });
+  await lunch.click();
+  await page.getByRole("button", { name: "Repeat" }).click();
+  await expect(page.getByLabel("Amount", { exact: true })).toHaveValue(
+    "350.00",
+  );
+  await page.getByRole("button", { name: "Cancel" }).click();
+  await expect(page.getByText("LKR 6,650.00")).toBeVisible();
+  await transfer.click();
+  await expect(page.getByLabel("From account")).toHaveValue("Bank");
+  await expect(page.getByLabel("Destination")).toHaveValue("Cash");
+  await page.getByLabel("Swap accounts").click();
+  await expect(page.getByLabel("From account")).toHaveValue("Cash");
+  await expect(page.getByLabel("Destination")).toHaveValue("Bank");
+  await page.getByRole("button", { name: "Cancel" }).click();
+  await page.getByText("7 days", { exact: true }).click();
+  await page.getByRole("button", { name: "Filters", exact: true }).click();
+  await page.getByLabel("Filter account").selectOption("Bank");
+  await expect(lunch).toHaveCount(0);
+  await page.getByText("Reset filters").click();
+  await expect(lunch).toBeVisible();
   if (process.env.VAULT_SCREENSHOT) {
     await page.waitForTimeout(300);
     await page.screenshot({ path: "/tmp/mobile-home.png" });
